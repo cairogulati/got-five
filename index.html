@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🔢 Got Five! Leaderboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --t1:#ef4444; --t2:#f59e0b; --t3:#22c55e; --t4:#3b82f6; --t5:#a855f7;
+  --ink:#e8ecf6; --muted:#8b93a7; --steel:#141a26; --steel2:#1c2433; --line:rgba(255,255,255,.07);
+  --gold:#ffd54a; --silver:#cfd6e4; --bronze:#e08a4c;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; color:var(--ink); font-family:'Poppins',sans-serif;
+  background:
+    radial-gradient(circle at 50% -10%, #26314a 0%, transparent 55%),
+    radial-gradient(circle at 100% 100%, #2a1838 0%, transparent 45%),
+    #0b0f17;
+  overflow-x:hidden;
+}
+/* faint wall of digits behind everything */
+#digits{position:fixed; inset:0; z-index:-1; font-family:'JetBrains Mono',monospace; font-size:15px; line-height:22px;
+  color:rgba(255,255,255,.035); white-space:normal; overflow:hidden; user-select:none; pointer-events:none; word-break:break-all}
+
+header{text-align:center; padding:42px 12px 8px}
+.rack{display:inline-flex; gap:10px; padding:14px 18px 22px; position:relative; cursor:pointer;
+  background:linear-gradient(180deg,#2a3346,#1a2030); border-radius:14px 14px 30px 30px;
+  box-shadow:0 18px 40px rgba(0,0,0,.55), inset 0 -6px 0 rgba(0,0,0,.35)}
+.tile{width:62px; height:78px; perspective:600px}
+.tile .in{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.tile.flip .in{transform:rotateY(180deg)}
+.tile .f,.tile .b{position:absolute; inset:0; backface-visibility:hidden; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  font-family:'Bungee',cursive; font-size:40px; color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.3);
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.35)}
+.tile .f{background:#3a4459; color:rgba(255,255,255,.55)}
+.tile .b{transform:rotateY(180deg)}
+.tile:nth-child(1) .b{background:var(--t1)} .tile:nth-child(2) .b{background:var(--t2)} .tile:nth-child(3) .b{background:var(--t3)}
+.tile:nth-child(4) .b{background:var(--t4)} .tile:nth-child(5) .b{background:var(--t5)}
+.sub{margin:16px 0 0; color:var(--muted); letter-spacing:3px; text-transform:uppercase; font-size:.78rem}
+.lore{margin:10px auto 0; max-width:560px; font-size:.95rem; min-height:1.4em}
+
+main{width:94%; max-width:960px; margin:22px auto 40px; display:grid; gap:20px}
+.card{background:linear-gradient(160deg,rgba(28,36,51,.88),rgba(20,26,38,.92)); border:1px solid var(--line); border-radius:20px;
+  padding:20px; backdrop-filter:blur(8px); box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card h2{margin:0 0 12px; font-family:'Bungee',cursive; font-weight:400; font-size:1.15rem; letter-spacing:1px}
+
+table{width:100%; border-collapse:collapse}
+th{font-size:.72rem; text-transform:uppercase; letter-spacing:1.5px; color:var(--muted); font-weight:600; padding:8px 6px; text-align:center}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td{padding:13px 6px; text-align:center; border-top:1px solid var(--line); vertical-align:middle}
+tbody tr{cursor:pointer; transition:background .2s}
+tbody tr:hover{background:rgba(255,255,255,.05)}
+.rk{font-family:'Bungee',cursive; font-size:1.05rem; width:56px}
+.r1 .rk,.r1 .pts{color:var(--gold)} .r2 .rk,.r2 .pts{color:var(--silver)} .r3 .rk,.r3 .pts{color:var(--bronze)}
+.pname{font-weight:600}
+.tags{display:inline-flex; gap:4px; margin-left:6px; flex-wrap:wrap; vertical-align:middle}
+.tag{font-size:.8rem; background:rgba(255,255,255,.07); border-radius:999px; padding:1px 7px}
+.pts{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1.15rem}
+.riv{display:block; font-size:.7rem; color:var(--muted); font-weight:400; margin-top:2px}
+.cut td{padding:0; border:none}
+.cut div{margin:6px 0; border-top:2px dashed rgba(255,213,74,.35); text-align:center; font-size:.68rem; color:var(--gold); letter-spacing:2px; text-transform:uppercase}
+.cut span{position:relative; top:-9px; background:#18202e; padding:0 10px}
+.muted{color:var(--muted)} .hide-sm{}
+.empty{text-align:center; padding:28px 10px; color:var(--muted)}
+
+.feed{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.feed li{display:flex; gap:12px; align-items:center; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.04)}
+.feed .em{font-size:1.5rem}
+.feed small{display:block; color:var(--muted)}
+.locked{opacity:.55; font-style:italic}
+
+footer{text-align:center; color:var(--muted); font-size:.85rem; padding:0 12px 90px}
+footer div{margin:4px 0}
+
+#rulesBtn{position:fixed; right:18px; bottom:18px; width:56px; height:56px; border-radius:50%; border:none; font-size:24px; cursor:pointer;
+  background:linear-gradient(135deg,var(--t4),var(--t5)); box-shadow:0 8px 24px rgba(0,0,0,.5); z-index:20}
+#rules{position:fixed; right:18px; bottom:86px; width:min(360px,calc(100vw - 36px)); z-index:20; display:none}
+#rules ul{margin:6px 0; padding-left:18px} #rules li{margin:3px 0}
+
+.modal{position:fixed; inset:0; background:rgba(3,6,12,.8); display:none; align-items:flex-start; justify-content:center; z-index:30; overflow:auto; padding:30px 12px}
+.modal.open{display:flex}
+.modal .card{width:100%; max-width:620px; position:relative}
+.x{position:absolute; top:14px; right:14px; background:rgba(255,255,255,.08); border:none; color:#fff; border-radius:10px; padding:6px 12px; cursor:pointer}
+.who{display:flex; gap:14px; align-items:center}
+.avatar{width:64px; height:78px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-family:'Bungee',cursive; font-size:34px;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.35)}
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:16px 0}
+.stat{background:rgba(255,255,255,.05); border-radius:12px; padding:12px 6px; text-align:center}
+.stat b{display:block; font-family:'JetBrains Mono',monospace; font-size:1.3rem}
+.stat span{font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px}
+.glist{display:grid; gap:6px}
+.g{display:flex; justify-content:space-between; gap:10px; padding:8px 12px; border-radius:10px; background:rgba(255,255,255,.04); font-size:.88rem}
+.g.best{background:rgba(255,213,74,.09); border:1px solid rgba(255,213,74,.25)}
+.g small{color:var(--muted)}
+.g b{font-family:'JetBrains Mono',monospace}
+
+#toast{position:fixed; left:50%; top:20px; transform:translate(-50%,-120%); transition:transform .35s, visibility .35s; visibility:hidden; z-index:40;
+  background:#111827; border:1px solid var(--t5); padding:12px 18px; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.5); max-width:90vw; text-align:center}
+#toast.show{transform:translate(-50%,0); visibility:visible}
+
+@media (max-width:600px){
+  .tile{width:48px; height:62px} .tile .f,.tile .b{font-size:30px} .rack{gap:7px; padding:10px 12px 18px}
+  .hide-sm{display:none} td{padding:11px 4px} .card{padding:16px 12px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="digits" aria-hidden="true"></div>
+
+<header>
+  <div class="rack" id="rack" title="🔐">
+    <div class="tile"><div class="in"><div class="f">?</div><div class="b">G</div></div></div>
+    <div class="tile"><div class="in"><div class="f">?</div><div class="b">O</div></div></div>
+    <div class="tile"><div class="in"><div class="f">?</div><div class="b">T</div></div></div>
+    <div class="tile"><div class="in"><div class="f">?</div><div class="b">5</div></div></div>
+    <div class="tile"><div class="in"><div class="f">?</div><div class="b">!</div></div></div>
+  </div>
+  <p class="sub">Game of the Month · December</p>
+  <p class="lore" id="lore"></p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>🏆 Leaderboard</h2>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th class="hide-sm">Games</th><th class="hide-sm">1st</th><th>Score</th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="5" class="empty">Loading the vault…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>🔓 Achievements unlocked</h2>
+    <ul class="feed" id="feed"></ul>
+  </section>
+</main>
+
+<footer>
+  <div id="fact"></div>
+  <div>Last updated: <span id="updated">–</span></div>
+</footer>
+
+<button id="rulesBtn" aria-label="Scoring rules">📘</button>
+<div class="card" id="rules">
+  <h2>🧮 Scoring</h2>
+  <ul>
+    <li>🥇 1st to crack it: <b>10</b></li>
+    <li>🥈 2nd: <b>6</b> · 🥉 3rd: <b>2</b> · 4th: <b>0</b></li>
+    <li>❌ Wrong call: out, <b>0</b> (no negatives)</li>
+    <li>⭐ Debut Win: first 1st place of the month <b>+3</b></li>
+  </ul>
+  <p class="muted" style="margin:8px 0 0;font-size:.85rem">Only 3–4 player games count. Your <b>best 6</b> games make your score.
+    Ties: most 1st places, then fewest wrong calls. Top 3 win free meetups 🎟️<br><br>👀 There are hidden achievements…</p>
+</div>
+
+<div class="modal" id="modal"><div class="card" id="mcard"></div></div>
+<div id="toast"></div>
+
+<script type="module">
+import { compute, meta, ordinal } from "./gotm.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const COLORS = ["#ef4444","#f59e0b","#22c55e","#3b82f6","#a855f7"];
+const colorFor = n => COLORS[[...n].reduce((a,c) => a + c.charCodeAt(0), 0) % 5];
+
+const FACTS = [
+  "🔢 Everyone could see your numbers. Everyone.",
+  "🤫 Reading out someone's tiles is a crime in 5 colours.",
+  "🎯 Confidence is shouting GOT FIVE!. Wisdom is waiting one more clue.",
+  "🧮 Math is just deduction wearing a calculator.",
+  "😬 The fastest way out of a game is a brave wrong call.",
+  "🔐 Somewhere, a safe is jealous of your stand.",
+  "👀 Only your best 6 games count. The rest are 'research'.",
+];
+
+// wall of digits
+$("digits").textContent = Array.from({ length: 9000 }, () => Math.floor(Math.random() * 10)).join("");
+
+// flip the title tiles in one by one
+document.querySelectorAll(".tile").forEach((t, i) => setTimeout(() => t.classList.add("flip"), 350 + i * 260));
+
+let rows = [], data = null;
+
+async function load() {
+  try {
+    const res = await fetch("data/results.json?t=" + Date.now(), { cache: "no-store" });
+    data = await res.json();
+    rows = compute(data);
+    render();
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function render() {
+  const tb = $("tbody");
+  if (!rows.length) {
+    tb.innerHTML = `<tr><td colspan="5" class="empty">🔒 No codes cracked yet.<br>First games on <b>Wed 2 Dec</b>.</td></tr>`;
+  } else {
+    tb.innerHTML = "";
+    rows.forEach((r, i) => {
+      let riv = "";
+      const above = rows[i - 1], below = rows[i + 1];
+      if (above && above.total - r.total > 0 && above.total - r.total <= 4) riv = `😬 ${above.total - r.total} behind ${esc(above.name)}`;
+      else if (below && r.total - below.total > 0 && r.total - below.total <= 4) riv = `🔥 ${r.total - below.total} ahead of ${esc(below.name)}`;
+      const medal = r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : r.rank;
+      const tr = document.createElement("tr");
+      tr.className = r.rank <= 3 ? "r" + r.rank : "";
+      tr.innerHTML = `
+        <td class="rk">${medal}</td>
+        <td><span class="pname">${esc(r.name)}</span>${tagHtml(r.tags)}${riv ? `<span class="riv">${riv}</span>` : ""}</td>
+        <td class="hide-sm muted">${r.games}</td>
+        <td class="hide-sm muted">${r.firsts}</td>
+        <td class="pts">${r.total}</td>`;
+      tr.onclick = () => openPlayer(r);
+      tb.appendChild(tr);
+      if (i === 2 && rows.length > 3) {
+        const cut = document.createElement("tr");
+        cut.className = "cut";
+        cut.innerHTML = `<td colspan="5"><div><span>🎟️ free meetup zone</span></div></td>`;
+        tb.appendChild(cut);
+      }
+    });
+  }
+
+  // achievements feed: every unlocked achievement, newest first
+  const feed = [];
+  for (const r of rows) for (const s of r.scores) if (s.parts.some(p => p.includes("Debut"))) feed.push({ emoji: "⭐", name: "Debut Win", player: r.name, date: s.date, game: s.game });
+  for (const a of data.achievements || []) feed.push({ emoji: a.emoji, name: a.name, player: a.player, date: a.date, game: a.game });
+  const order = Object.fromEntries((data.games || []).map((g, i) => [g.id, i]));
+  feed.sort((a, b) => (order[b.game] ?? 0) - (order[a.game] ?? 0));
+  $("feed").innerHTML = (feed.length ? feed.slice(0, 15).map(f =>
+    `<li><span class="em">${f.emoji}</span><div><b>${esc(f.name)}</b> unlocked by <b>${esc(f.player)}</b><small>${fmtDate(f.date)}</small></div></li>`).join("") : "")
+    + `<li class="locked"><span class="em">🔒</span><div>More achievements are hidden in the vault…<small>You'll know when someone finds one.</small></div></li>`;
+
+  // lore line
+  const top = rows[0];
+  $("lore").textContent = !top ? "🔐 The vault is sealed. Who cracks it first?"
+    : top.firsts ? `🔓 ${top.name} has cracked the most codes so far.`
+    : `🧩 ${top.name} leads, but nobody has cracked a code yet.`;
+
+  $("fact").textContent = FACTS[Math.floor(Math.random() * FACTS.length)];
+  $("updated").textContent = data.updated ? new Date(data.updated).toLocaleString() : "–";
+}
+
+const tagHtml = tags => tags.length ? `<span class="tags">${tags.map(t =>
+  `<span class="tag" title="${esc(t.name)}">${t.emoji}${t.count > 1 ? "×" + t.count : ""}</span>`).join("")}</span>` : "";
+
+const fmtDate = d => d ? new Date(d + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) : "";
+
+function openPlayer(r) {
+  const bestIds = new Set(r.best.map(b => b.game));
+  const games = [...r.scores].reverse().map(s => `
+    <div class="g ${bestIds.has(s.game) ? "best" : ""}">
+      <div>${s.place ? `${ordinal(s.place)} to crack it` : s.wrong ? "❌ Wrong call" : "—"} <small>· ${fmtDate(s.date)} · ${s.table} players</small><br>
+        <small>${s.parts.map(esc).join(" · ")}</small></div>
+      <b>${s.score}</b>
+    </div>`).join("");
+  $("mcard").innerHTML = `
+    <button class="x" id="close">✕</button>
+    <div class="who">
+      <div class="avatar" style="background:${colorFor(r.name)}">${esc(r.name[0].toUpperCase())}</div>
+      <div><h2 style="margin:0">${esc(r.name)}</h2>
+        <div class="muted">Rank ${r.rank} · ${r.total} pts</div>
+        <div style="margin-top:6px">${r.tags.map(t => `<span class="tag">${t.emoji} ${esc(t.name)}${t.count > 1 ? " ×" + t.count : ""}</span>`).join(" ")}</div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>${r.games}</b><span>Games</span></div>
+      <div class="stat"><b>${r.firsts}</b><span>1st places</span></div>
+      <div class="stat"><b>${r.wrongs}</b><span>Wrong calls</span></div>
+      <div class="stat"><b>${Math.round(r.accuracy * 100)}%</b><span>Cracked</span></div>
+    </div>
+    <p class="muted" style="margin:0 0 8px;font-size:.85rem">Highlighted games are the best ${meta.bestOf} that count.</p>
+    <div class="glist">${games}</div>`;
+  $("modal").classList.add("open");
+  $("close").onclick = closeModal;
+}
+const closeModal = () => $("modal").classList.remove("open");
+$("modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+$("rulesBtn").onclick = () => { const p = $("rules"); p.style.display = p.style.display === "block" ? "none" : "block"; };
+
+// 🥚 Easter eggs: tap the title tiles 5 times, or type 5 digits that add up to 25
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3800); }
+let taps = 0, tapTimer;
+$("rack").onclick = () => {
+  clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 1500);
+  if (++taps === 5) { taps = 0; toast("🔐 Access denied. Everyone else can see the code, though. 😏"); }
+};
+let typed = "";
+document.addEventListener("keydown", e => {
+  if (!/^\d$/.test(e.key)) return;
+  typed = (typed + e.key).slice(-5);
+  if (typed.length === 5 && [...typed].reduce((a, c) => a + +c, 0) === 25) toast(`🔓 ${typed}… GOT FIVE! The host may change any rule at any time. 😈`);
+});
+
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>

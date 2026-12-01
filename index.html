@@ -5,141 +5,233 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>🔢 Got Five! Leaderboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 <style>
 :root{
   --t1:#ef4444; --t2:#f59e0b; --t3:#22c55e; --t4:#3b82f6; --t5:#a855f7;
-  --ink:#e8ecf6; --muted:#8b93a7; --steel:#141a26; --steel2:#1c2433; --line:rgba(255,255,255,.07);
-  --gold:#ffd54a; --silver:#cfd6e4; --bronze:#e08a4c;
+  --ink:#eef1f8; --muted:#8b93a7; --line:rgba(255,255,255,.08);
+  --gold:#ffd54a; --silver:#d5dbe7; --bronze:#e9955a;
 }
 *{box-sizing:border-box}
-body{
-  margin:0; min-height:100vh; color:var(--ink); font-family:'Poppins',sans-serif;
+html{scroll-behavior:smooth}
+body{margin:0; min-height:100vh; color:var(--ink); font-family:'Poppins',sans-serif; overflow-x:hidden; background:#090c14}
+/* ---------- living background ---------- */
+#bg{position:fixed; inset:0; z-index:-2; overflow:hidden;
   background:
-    radial-gradient(circle at 50% -10%, #26314a 0%, transparent 55%),
-    radial-gradient(circle at 100% 100%, #2a1838 0%, transparent 45%),
-    #0b0f17;
-  overflow-x:hidden;
-}
-/* faint wall of digits behind everything */
-#digits{position:fixed; inset:0; z-index:-1; font-family:'JetBrains Mono',monospace; font-size:15px; line-height:22px;
-  color:rgba(255,255,255,.035); white-space:normal; overflow:hidden; user-select:none; pointer-events:none; word-break:break-all}
+    radial-gradient(60vmax 60vmax at 15% 10%, rgba(59,130,246,.18), transparent 60%),
+    radial-gradient(55vmax 55vmax at 90% 30%, rgba(168,85,247,.18), transparent 60%),
+    radial-gradient(50vmax 50vmax at 50% 110%, rgba(239,68,68,.12), transparent 60%);
+  animation:hue 30s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+.float{position:absolute; top:0; width:46px; height:58px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+  font-family:'Bungee',cursive; font-size:22px; color:rgba(255,255,255,.85); opacity:.13;
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.25); animation:drift linear infinite; will-change:transform}
+@keyframes drift{from{transform:translateY(110vh) rotate(0) scale(var(--s))} to{transform:translateY(-20vh) rotate(var(--r)) scale(var(--s))}}
 
-header{text-align:center; padding:42px 12px 8px}
-.rack{display:inline-flex; gap:10px; padding:14px 18px 22px; position:relative; cursor:pointer;
-  background:linear-gradient(180deg,#2a3346,#1a2030); border-radius:14px 14px 30px 30px;
-  box-shadow:0 18px 40px rgba(0,0,0,.55), inset 0 -6px 0 rgba(0,0,0,.35)}
-.tile{width:62px; height:78px; perspective:600px}
-.tile .in{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
-.tile.flip .in{transform:rotateY(180deg)}
-.tile .f,.tile .b{position:absolute; inset:0; backface-visibility:hidden; border-radius:10px; display:flex; align-items:center; justify-content:center;
+/* ---------- header / interactive rack ---------- */
+header{text-align:center; padding:38px 12px 4px; position:relative}
+.rack{display:inline-flex; gap:10px; padding:16px 20px 26px; position:relative;
+  background:linear-gradient(180deg,#2c3650,#1a2030); border-radius:16px 16px 34px 34px;
+  box-shadow:0 22px 50px rgba(0,0,0,.6), inset 0 -7px 0 rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.05)}
+.rack::after{content:""; position:absolute; left:10%; right:10%; bottom:-14px; height:14px; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(168,85,247,.45), transparent); filter:blur(6px)}
+.tile{width:64px; height:80px; perspective:700px; cursor:pointer; transition:transform .25s}
+.tile:hover{transform:translateY(-8px)}
+.tile:active{transform:translateY(-2px) scale(.96)}
+.tile .in{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.tile.letter .in{transform:rotateY(180deg)}
+.tile.num .in{transform:rotateY(360deg)}
+.tile .f,.tile .b{position:absolute; inset:0; backface-visibility:hidden; border-radius:11px; display:flex; align-items:center; justify-content:center;
   font-family:'Bungee',cursive; font-size:40px; color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.3);
-  box-shadow:inset 0 -6px 0 rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.35)}
-.tile .f{background:#3a4459; color:rgba(255,255,255,.55)}
-.tile .b{transform:rotateY(180deg)}
-.tile:nth-child(1) .b{background:var(--t1)} .tile:nth-child(2) .b{background:var(--t2)} .tile:nth-child(3) .b{background:var(--t3)}
-.tile:nth-child(4) .b{background:var(--t4)} .tile:nth-child(5) .b{background:var(--t5)}
-.sub{margin:16px 0 0; color:var(--muted); letter-spacing:3px; text-transform:uppercase; font-size:.78rem}
-.lore{margin:10px auto 0; max-width:560px; font-size:.95rem; min-height:1.4em}
+  box-shadow:inset 0 -7px 0 rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.35)}
+.tile .f{background:var(--c)} .tile .f.q{background:#3a4459; color:rgba(255,255,255,.5)}
+.tile .b{transform:rotateY(180deg); background:var(--c)}
+.tile .f small{font-size:28px}
+.tile.win{animation:bounce .6s ease}
+@keyframes bounce{40%{transform:translateY(-22px)} 100%{transform:translateY(0)}}
+.tap{margin:14px 0 0; font-size:.78rem; color:var(--muted); letter-spacing:1px}
+.tap b{color:var(--ink)}
+.sub{margin:6px 0 0; color:var(--muted); letter-spacing:4px; text-transform:uppercase; font-size:.75rem}
+.lore{margin:10px auto 0; max-width:560px; font-size:1rem; min-height:1.5em; font-weight:600}
+.lore span{background:linear-gradient(90deg,var(--t2),var(--t1),var(--t5),var(--t4),var(--t3),var(--t2)); background-size:300% 100%;
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:slide 8s linear infinite}
+@keyframes slide{to{background-position:300% 0}}
 
-main{width:94%; max-width:960px; margin:22px auto 40px; display:grid; gap:20px}
-.card{background:linear-gradient(160deg,rgba(28,36,51,.88),rgba(20,26,38,.92)); border:1px solid var(--line); border-radius:20px;
-  padding:20px; backdrop-filter:blur(8px); box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.card h2{margin:0 0 12px; font-family:'Bungee',cursive; font-weight:400; font-size:1.15rem; letter-spacing:1px}
+main{width:94%; max-width:980px; margin:20px auto 40px; display:grid; gap:20px}
+.card{background:linear-gradient(160deg,rgba(30,38,56,.82),rgba(18,23,35,.9)); border:1px solid var(--line); border-radius:22px;
+  padding:20px; backdrop-filter:blur(10px); box-shadow:0 14px 34px rgba(0,0,0,.4); position:relative}
+.card h2{margin:0 0 14px; font-family:'Bungee',cursive; font-weight:400; font-size:1.15rem; letter-spacing:1px; display:flex; align-items:center; gap:8px}
+.reveal{opacity:0; transform:translateY(24px); transition:opacity .7s, transform .7s}
+.reveal.in{opacity:1; transform:none}
 
+/* ---------- month progress + stats ---------- */
+.month{display:flex; justify-content:space-between; gap:12px; font-size:.85rem; color:var(--muted); margin-bottom:8px; flex-wrap:wrap}
+.month b{color:var(--ink)}
+.bar{height:12px; border-radius:99px; background:rgba(255,255,255,.07); overflow:hidden; position:relative}
+.bar i{position:absolute; inset:0 auto 0 0; width:0; border-radius:99px; transition:width 1.6s cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(90deg,var(--t1),var(--t2),var(--t3),var(--t4),var(--t5))}
+.stats4{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px}
+.st{border-radius:16px; padding:14px 8px; text-align:center; background:rgba(255,255,255,.04); border:1px solid var(--line); transition:transform .25s, border-color .25s}
+.st:hover{transform:translateY(-4px); border-color:var(--c)}
+.st b{display:block; font-family:'Bungee',cursive; font-weight:400; font-size:1.7rem; color:var(--c)}
+.st span{font-size:.7rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px}
+
+/* ---------- podium ---------- */
+.podium{display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:12px; align-items:end; margin-bottom:6px; perspective:900px}
+.pod{border-radius:18px; text-align:center; padding:16px 8px 0; cursor:pointer; position:relative; overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)); border:1px solid var(--line);
+  transition:transform .3s, box-shadow .3s}
+.pod:hover{transform:translateY(-6px); box-shadow:0 16px 30px rgba(0,0,0,.4)}
+.pod .av{width:56px; height:70px; margin:0 auto 8px; border-radius:11px; display:flex; align-items:center; justify-content:center;
+  font-family:'Bungee',cursive; font-size:30px; color:#fff; box-shadow:inset 0 -6px 0 rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.35)}
+.pod .nm{font-weight:700; font-size:1.05rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 4px}
+.pod .sc{font-family:'Bungee',cursive; font-size:1.6rem; margin:2px 0 8px}
+.pod .step{margin-top:8px; padding:10px 0; font-family:'Bungee',cursive; font-size:1.4rem; color:rgba(0,0,0,.55)}
+.p1 .step{height:92px; background:linear-gradient(180deg,#ffe27a,#d9a514)} .p1 .sc{color:var(--gold)}
+.p2 .step{height:62px; background:linear-gradient(180deg,#eef2f8,#9aa3b5)} .p2 .sc{color:var(--silver)}
+.p3 .step{height:44px; background:linear-gradient(180deg,#f4b07e,#b8622a)} .p3 .sc{color:var(--bronze)}
+.p1{box-shadow:0 0 0 1px rgba(255,213,74,.35), 0 0 40px rgba(255,213,74,.15)}
+.crown{position:absolute; top:4px; left:50%; transform:translateX(-50%); font-size:1.4rem; animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translate(-50%,-5px) rotate(-6deg)}}
+.p1 .av{margin-top:14px}
+.pod.empty{cursor:default; opacity:.55}
+.pod .tg{font-size:.8rem; min-height:1.2em}
+
+/* ---------- table ---------- */
+.tools{display:flex; gap:10px; align-items:center; margin:14px 0 6px}
+.search{flex:1; position:relative}
+.search input{width:100%; background:rgba(255,255,255,.05); border:1px solid var(--line); color:var(--ink); border-radius:12px;
+  padding:11px 12px 11px 38px; font:inherit; font-size:16px; outline:none; transition:border-color .2s, box-shadow .2s}
+.search input:focus{border-color:var(--t4); box-shadow:0 0 0 3px rgba(59,130,246,.25)}
+.search::before{content:"🔎"; position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:.95rem}
 table{width:100%; border-collapse:collapse}
-th{font-size:.72rem; text-transform:uppercase; letter-spacing:1.5px; color:var(--muted); font-weight:600; padding:8px 6px; text-align:center}
+th{font-size:.7rem; text-transform:uppercase; letter-spacing:1.5px; color:var(--muted); font-weight:600; padding:8px 6px; text-align:center}
 th:nth-child(2),td:nth-child(2){text-align:left}
-td{padding:13px 6px; text-align:center; border-top:1px solid var(--line); vertical-align:middle}
-tbody tr{cursor:pointer; transition:background .2s}
+td{padding:12px 6px; text-align:center; border-top:1px solid var(--line); vertical-align:middle}
+tbody tr{cursor:pointer; transition:background .2s, opacity .2s; animation:rowIn .5s both}
+@keyframes rowIn{from{opacity:0; transform:translateX(-14px)}}
 tbody tr:hover{background:rgba(255,255,255,.05)}
-.rk{font-family:'Bungee',cursive; font-size:1.05rem; width:56px}
+tbody tr.hit{background:rgba(59,130,246,.16); box-shadow:inset 3px 0 0 var(--t4)}
+tbody tr.dim{opacity:.25}
+.rk{font-family:'Bungee',cursive; font-size:1.05rem; width:52px}
 .r1 .rk,.r1 .pts{color:var(--gold)} .r2 .rk,.r2 .pts{color:var(--silver)} .r3 .rk,.r3 .pts{color:var(--bronze)}
 .pname{font-weight:600}
 .tags{display:inline-flex; gap:4px; margin-left:6px; flex-wrap:wrap; vertical-align:middle}
-.tag{font-size:.8rem; background:rgba(255,255,255,.07); border-radius:999px; padding:1px 7px}
+.tag{font-size:.8rem; background:rgba(255,255,255,.08); border-radius:999px; padding:1px 7px; position:relative}
+.tag[data-t]:hover::after{content:attr(data-t); position:absolute; bottom:130%; left:50%; transform:translateX(-50%); white-space:nowrap;
+  background:#0f1420; border:1px solid var(--line); padding:4px 8px; border-radius:8px; font-size:.72rem; z-index:5}
 .pts{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1.15rem}
-.riv{display:block; font-size:.7rem; color:var(--muted); font-weight:400; margin-top:2px}
+.mini{display:block; height:4px; border-radius:9px; background:rgba(255,255,255,.07); margin-top:6px; overflow:hidden; max-width:220px}
+.mini i{display:block; height:100%; width:0; border-radius:9px; transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.riv{display:block; font-size:.7rem; color:var(--muted); font-weight:400; margin-top:3px}
 .cut td{padding:0; border:none}
-.cut div{margin:6px 0; border-top:2px dashed rgba(255,213,74,.35); text-align:center; font-size:.68rem; color:var(--gold); letter-spacing:2px; text-transform:uppercase}
-.cut span{position:relative; top:-9px; background:#18202e; padding:0 10px}
-.muted{color:var(--muted)} .hide-sm{}
+.cut div{margin:8px 0; border-top:2px dashed rgba(255,213,74,.35); text-align:center; font-size:.68rem; color:var(--gold); letter-spacing:2px; text-transform:uppercase; height:0}
+.cut span{position:relative; top:-10px; background:#1a2130; padding:0 10px}
+.muted{color:var(--muted)}
 .empty{text-align:center; padding:28px 10px; color:var(--muted)}
 
-.feed{list-style:none; margin:0; padding:0; display:grid; gap:8px}
-.feed li{display:flex; gap:12px; align-items:center; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.04)}
-.feed .em{font-size:1.5rem}
+/* ---------- achievements ---------- */
+.feed{list-style:none; margin:0; padding:0; display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.feed li{display:flex; gap:12px; align-items:center; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.045);
+  border:1px solid var(--line); transition:transform .25s, border-color .25s; cursor:pointer}
+.feed li:hover{transform:translateY(-3px) rotate(-.5deg); border-color:rgba(255,213,74,.4)}
+.feed .em{font-size:1.7rem; display:inline-block; transition:transform .4s}
+.feed li:hover .em{transform:scale(1.25) rotate(-10deg)}
 .feed small{display:block; color:var(--muted)}
-.locked{opacity:.55; font-style:italic}
+.locked{border-style:dashed !important}
+.locked .em{filter:grayscale(1)}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)}}
 
-footer{text-align:center; color:var(--muted); font-size:.85rem; padding:0 12px 90px}
-footer div{margin:4px 0}
+footer{text-align:center; color:var(--muted); font-size:.85rem; padding:0 12px 100px}
+footer div{margin:6px 0}
+#fact{cursor:pointer; display:inline-block; padding:8px 14px; border-radius:99px; background:rgba(255,255,255,.04); border:1px solid var(--line); transition:transform .2s}
+#fact:hover{transform:scale(1.03)}
 
-#rulesBtn{position:fixed; right:18px; bottom:18px; width:56px; height:56px; border-radius:50%; border:none; font-size:24px; cursor:pointer;
-  background:linear-gradient(135deg,var(--t4),var(--t5)); box-shadow:0 8px 24px rgba(0,0,0,.5); z-index:20}
-#rules{position:fixed; right:18px; bottom:86px; width:min(360px,calc(100vw - 36px)); z-index:20; display:none}
-#rules ul{margin:6px 0; padding-left:18px} #rules li{margin:3px 0}
+#rulesBtn{position:fixed; right:18px; bottom:18px; width:58px; height:58px; border-radius:50%; border:none; font-size:24px; cursor:pointer; z-index:20;
+  background:linear-gradient(135deg,var(--t4),var(--t5)); box-shadow:0 8px 24px rgba(0,0,0,.5); animation:pulse 2.8s infinite}
+@keyframes pulse{0%{box-shadow:0 8px 24px rgba(0,0,0,.5), 0 0 0 0 rgba(168,85,247,.6)} 70%,100%{box-shadow:0 8px 24px rgba(0,0,0,.5), 0 0 0 16px rgba(168,85,247,0)}}
+#rules{position:fixed; right:18px; bottom:88px; width:min(360px,calc(100vw - 36px)); z-index:20; transform-origin:bottom right;
+  transform:scale(.6); opacity:0; pointer-events:none; transition:transform .25s, opacity .25s}
+#rules.open{transform:none; opacity:1; pointer-events:auto}
+#rules ul{margin:6px 0; padding-left:18px} #rules li{margin:4px 0}
 
-.modal{position:fixed; inset:0; background:rgba(3,6,12,.8); display:none; align-items:flex-start; justify-content:center; z-index:30; overflow:auto; padding:30px 12px}
+.modal{position:fixed; inset:0; background:rgba(3,6,12,.78); backdrop-filter:blur(4px); display:none; align-items:flex-start; justify-content:center; z-index:30; overflow:auto; padding:30px 12px}
 .modal.open{display:flex}
-.modal .card{width:100%; max-width:620px; position:relative}
+.modal .card{width:100%; max-width:620px; animation:pop .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.85); opacity:0}}
 .x{position:absolute; top:14px; right:14px; background:rgba(255,255,255,.08); border:none; color:#fff; border-radius:10px; padding:6px 12px; cursor:pointer}
 .who{display:flex; gap:14px; align-items:center}
-.avatar{width:64px; height:78px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-family:'Bungee',cursive; font-size:34px;
-  box-shadow:inset 0 -6px 0 rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.35)}
+.avatar{width:64px; height:80px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-family:'Bungee',cursive; font-size:34px; color:#fff; flex:none;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.35); animation:spin .8s cubic-bezier(.3,1.4,.5,1)}
+@keyframes spin{from{transform:rotateY(180deg)}}
 .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:16px 0}
 .stat{background:rgba(255,255,255,.05); border-radius:12px; padding:12px 6px; text-align:center}
 .stat b{display:block; font-family:'JetBrains Mono',monospace; font-size:1.3rem}
-.stat span{font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px}
+.stat span{font-size:.7rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px}
+.spark{width:100%; height:70px; margin:4px 0 12px; display:block}
 .glist{display:grid; gap:6px}
 .g{display:flex; justify-content:space-between; gap:10px; padding:8px 12px; border-radius:10px; background:rgba(255,255,255,.04); font-size:.88rem}
 .g.best{background:rgba(255,213,74,.09); border:1px solid rgba(255,213,74,.25)}
 .g small{color:var(--muted)}
 .g b{font-family:'JetBrains Mono',monospace}
 
-#toast{position:fixed; left:50%; top:20px; transform:translate(-50%,-120%); transition:transform .35s, visibility .35s; visibility:hidden; z-index:40;
+#toast{position:fixed; left:50%; top:20px; transform:translate(-50%,-140%); visibility:hidden; transition:transform .35s, visibility .35s; z-index:50;
   background:#111827; border:1px solid var(--t5); padding:12px 18px; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.5); max-width:90vw; text-align:center}
 #toast.show{transform:translate(-50%,0); visibility:visible}
+#confetti{position:fixed; inset:0; pointer-events:none; z-index:45}
 
 @media (max-width:600px){
-  .tile{width:48px; height:62px} .tile .f,.tile .b{font-size:30px} .rack{gap:7px; padding:10px 12px 18px}
+  .tile{width:50px; height:64px} .tile .f,.tile .b{font-size:31px} .tile .f small{font-size:22px} .rack{gap:7px; padding:12px 13px 20px}
   .hide-sm{display:none} td{padding:11px 4px} .card{padding:16px 12px}
-  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats4{grid-template-columns:repeat(2,1fr)} .stats{grid-template-columns:repeat(2,1fr)}
+  .pod .av{width:44px; height:56px; font-size:24px} .pod .nm{font-size:.9rem} .pod .sc{font-size:1.25rem}
+  .p1 .step{height:70px} .p2 .step{height:48px} .p3 .step{height:34px}
 }
+@media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} .reveal{opacity:1; transform:none} }
 </style>
 </head>
 <body>
-<div id="digits" aria-hidden="true"></div>
+<div id="bg" aria-hidden="true"></div>
+<canvas id="confetti"></canvas>
 
 <header>
-  <div class="rack" id="rack" title="🔐">
-    <div class="tile"><div class="in"><div class="f">?</div><div class="b">G</div></div></div>
-    <div class="tile"><div class="in"><div class="f">?</div><div class="b">O</div></div></div>
-    <div class="tile"><div class="in"><div class="f">?</div><div class="b">T</div></div></div>
-    <div class="tile"><div class="in"><div class="f">?</div><div class="b">5</div></div></div>
-    <div class="tile"><div class="in"><div class="f">?</div><div class="b">!</div></div></div>
-  </div>
+  <div class="rack" id="rack"></div>
+  <p class="tap" id="tapHint">👆 Tap the tiles to <b>crack the code</b></p>
   <p class="sub">Game of the Month · December</p>
-  <p class="lore" id="lore"></p>
+  <p class="lore"><span id="lore"></span></p>
 </header>
 
 <main>
-  <section class="card">
+  <section class="card reveal">
+    <div class="month"><span>📅 <b id="dayTxt"></b></span><span id="nextTxt"></span></div>
+    <div class="bar"><i id="monthBar"></i></div>
+    <div class="stats4">
+      <div class="st" style="--c:var(--t4)"><b data-count="games">0</b><span>Games played</span></div>
+      <div class="st" style="--c:var(--t3)"><b data-count="cracked">0</b><span>Codes cracked</span></div>
+      <div class="st" style="--c:var(--t1)"><b data-count="wrong">0</b><span>Wrong calls</span></div>
+      <div class="st" style="--c:var(--t5)"><b data-count="players">0</b><span>Players</span></div>
+    </div>
+  </section>
+
+  <section class="card reveal">
     <h2>🏆 Leaderboard</h2>
+    <div class="podium" id="podium"></div>
+    <div class="tools"><div class="search"><input id="q" placeholder="Find a player…" autocomplete="off"></div></div>
     <table>
       <thead><tr><th>#</th><th>Player</th><th class="hide-sm">Games</th><th class="hide-sm">1st</th><th>Score</th></tr></thead>
-      <tbody id="tbody"><tr><td colspan="5" class="empty">Loading the vault…</td></tr></tbody>
+      <tbody id="tbody"><tr><td colspan="5" class="empty">Opening the vault…</td></tr></tbody>
     </table>
   </section>
 
-  <section class="card">
+  <section class="card reveal">
     <h2>🔓 Achievements unlocked</h2>
     <ul class="feed" id="feed"></ul>
   </section>
 </main>
 
 <footer>
-  <div id="fact"></div>
+  <div><span id="fact" title="Tap for another"></span></div>
   <div>Last updated: <span id="updated">–</span></div>
 </footer>
 
@@ -166,6 +258,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const COLORS = ["#ef4444","#f59e0b","#22c55e","#3b82f6","#a855f7"];
 const colorFor = n => COLORS[[...n].reduce((a,c) => a + c.charCodeAt(0), 0) % 5];
+const rand = (a, b) => a + Math.random() * (b - a);
 
 const FACTS = [
   "🔢 Everyone could see your numbers. Everyone.",
@@ -175,33 +268,156 @@ const FACTS = [
   "😬 The fastest way out of a game is a brave wrong call.",
   "🔐 Somewhere, a safe is jealous of your stand.",
   "👀 Only your best 6 games count. The rest are 'research'.",
+  "🧠 Your opponents know your code. Act natural.",
+  "🎲 Nobody has ever peeked at their own tiles. Allegedly.",
 ];
 
-// wall of digits
-$("digits").textContent = Array.from({ length: 9000 }, () => Math.floor(Math.random() * 10)).join("");
+/* ---------- toast + confetti ---------- */
+function toast(msg, ms = 3600) {
+  const t = $("toast"); t.innerHTML = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), ms);
+}
+const cv = $("confetti"), cx = cv.getContext("2d");
+let bits = [], running = false;
+function confetti(x = innerWidth / 2, y = innerHeight / 3, n = 140) {
+  for (let i = 0; i < n; i++) bits.push({ x, y, vx: rand(-7, 7), vy: rand(-12, -3), s: rand(5, 10), r: rand(0, 6), vr: rand(-.3, .3),
+    c: COLORS[i % 5], life: rand(70, 120) });
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  cv.width = innerWidth; cv.height = innerHeight;
+  bits = bits.filter(b => b.life-- > 0);
+  for (const b of bits) {
+    b.vy += .35; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+    cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.fillStyle = b.c; cx.globalAlpha = Math.min(1, b.life / 30);
+    cx.fillRect(-b.s / 2, -b.s * .7, b.s, b.s * 1.4); cx.restore();
+  }
+  if (bits.length) requestAnimationFrame(tick); else { running = false; cx.clearRect(0, 0, cv.width, cv.height); }
+}
 
-// flip the title tiles in one by one
-document.querySelectorAll(".tile").forEach((t, i) => setTimeout(() => t.classList.add("flip"), 350 + i * 260));
+/* ---------- floating number tiles ---------- */
+for (let i = 0; i < (innerWidth < 600 ? 12 : 22); i++) {
+  const d = document.createElement("div");
+  d.className = "float";
+  d.textContent = Math.floor(rand(1, 61));
+  d.style.cssText = `left:${rand(0, 96)}vw; background:${COLORS[i % 5]}; animation-duration:${rand(22, 45)}s; animation-delay:-${rand(0, 45)}s; --r:${rand(-180, 180)}deg; --s:${rand(.6, 1.2)}`;
+  $("bg").appendChild(d);
+}
 
-let rows = [], data = null;
+/* ---------- the interactive rack: a mini Got Five! puzzle ----------
+   Tap a tile to flip it and reveal its number. Reveal all five and they sort
+   themselves ascending, like a real stand: GOT FIVE! */
+const LETTERS = ["G", "O", "T", "5", "!"];
+let code = [], revealed = new Set(), cracked = 0, locked = false;
+function buildRack() {
+  const pool = new Set();
+  while (pool.size < 5) pool.add(Math.floor(rand(1, 61)));
+  code = [...pool]; revealed = new Set(); locked = false;
+  $("rack").innerHTML = "";
+  LETTERS.forEach((L, i) => {
+    const t = document.createElement("div");
+    t.className = "tile";
+    t.style.setProperty("--c", COLORS[i]);
+    t.innerHTML = `<div class="in"><div class="f q">?</div><div class="b">${L}</div></div>`;
+    t.onclick = e => { e.stopPropagation(); flipTile(t, i); };
+    $("rack").appendChild(t);
+    setTimeout(() => t.classList.add("letter"), 300 + i * 220);
+  });
+  $("tapHint").innerHTML = "👆 Tap the tiles to <b>crack the code</b>";
+}
+function flipTile(t, i) {
+  if (locked) return buildRack();
+  if (revealed.has(i)) return;
+  revealed.add(i);
+  const f = t.querySelector(".f");
+  f.className = "f"; f.innerHTML = `<small>${code[i]}</small>`;
+  t.classList.remove("letter"); t.classList.add("num");
+  if (revealed.size === 5) { locked = true; setTimeout(solved, 750); }
+}
+function solved() {
+  cracked++;
+  const sorted = [...code].sort((a, b) => a - b);
+  [...$("rack").children].forEach((t, i) => setTimeout(() => {
+    t.querySelector(".f").innerHTML = `<small>${sorted[i]}</small>`;
+    t.classList.remove("win"); void t.offsetWidth; t.classList.add("win");
+  }, i * 110));
+  const r = $("rack").getBoundingClientRect();
+  setTimeout(() => {
+    confetti(r.left + r.width / 2, r.top + r.height / 2, 160);
+    toast(`🔓 <b>GOT FIVE!</b> ${sorted.join(" · ")}` + (cracked > 2 ? `<br><small>That's ${cracked} codes. Save some for the table 😏</small>` : ""));
+    $("tapHint").innerHTML = "🔁 Tap a tile for a new code";
+  }, 600);
+}
+buildRack();
+
+/* ---------- month progress ---------- */
+const fmtDate = d => d ? new Date(d + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) : "";
+function monthInfo() {
+  const now = new Date();
+  const todayStr = new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const day = Math.floor((new Date(todayStr) - new Date("2026-12-01")) / 864e5) + 1;
+  $("dayTxt").textContent = day < 1 ? "Starts 2 December" : day > 31 ? "December is done 🏁" : `Day ${day} of 31`;
+  setTimeout(() => $("monthBar").style.width = Math.min(100, Math.max(2, day / 31 * 100)) + "%", 400);
+  const meet = ["2026-12-02","2026-12-05","2026-12-09","2026-12-12","2026-12-16","2026-12-19","2026-12-23","2026-12-26","2026-12-30"];
+  const upcoming = meet.filter(d => d >= todayStr);
+  if (!upcoming.length) { $("nextTxt").textContent = "🏁 Final standings"; return; }
+  const days = Math.round((new Date(upcoming[0]) - new Date(todayStr)) / 864e5);
+  $("nextTxt").innerHTML = `🎲 Next meetup: <b>${days === 0 ? "Today!" : days === 1 ? "Tomorrow" : fmtDate(upcoming[0])}</b> · ${upcoming.length} left`;
+}
+
+/* ---------- data ---------- */
+let rows = [], data = null, rendered = false;
 
 async function load() {
   try {
     const res = await fetch("data/results.json?t=" + Date.now(), { cache: "no-store" });
-    data = await res.json();
+    const text = await res.text();
+    if (data && text === data._raw) return;
+    data = JSON.parse(text); data._raw = text;
     rows = compute(data);
     render();
-  } catch (e) {
-    console.error(e);
-  }
+  } catch (e) { console.error(e); }
+}
+
+function countUp(el, to) {
+  const from = +el.textContent || 0, t0 = performance.now(), dur = 1100;
+  const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 
 function render() {
+  // stats
+  const games = (data.games || []).filter(g => g.players.length >= meta.minPlayers && g.players.length <= meta.maxPlayers);
+  const totals = { games: games.length, cracked: games.reduce((s, g) => s + g.order.length, 0),
+    wrong: games.reduce((s, g) => s + (g.wrong || []).length, 0), players: rows.length };
+  document.querySelectorAll("[data-count]").forEach(el => countUp(el, totals[el.dataset.count]));
+
+  // podium
+  const pod = [rows[1], rows[0], rows[2]];
+  $("podium").innerHTML = pod.map((r, i) => {
+    const place = [2, 1, 3][i];
+    if (!r) return `<div class="pod p${place} empty">${place === 1 ? `<span class="crown">👑</span>` : ""}<div class="av" style="background:#3a4459">?</div><div class="nm muted">Your name here</div><div class="tg"></div><div class="sc">–</div><div class="step">${place}</div></div>`;
+    return `<div class="pod p${place}" data-name="${esc(r.name)}">${place === 1 ? `<span class="crown">👑</span>` : ""}
+      <div class="av" style="background:${colorFor(r.name)}">${esc(r.name[0].toUpperCase())}</div>
+      <div class="nm">${esc(r.name)}</div><div class="tg">${r.tags.map(t => t.emoji).join("")}</div>
+      <div class="sc" data-to="${r.total}">0</div><div class="step">${place}</div></div>`;
+  }).join("");
+  document.querySelectorAll(".pod[data-name]").forEach(el => {
+    const r = rows.find(x => x.name === el.dataset.name);
+    el.onclick = () => { if (el.classList.contains("p1")) { const b = el.getBoundingClientRect(); confetti(b.left + b.width / 2, b.top + 30, 90); } openPlayer(r); };
+    el.onmousemove = e => { const b = el.getBoundingClientRect(); const x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
+      el.style.transform = `translateY(-6px) rotateX(${-y * 10}deg) rotateY(${x * 12}deg)`; };
+    el.onmouseleave = () => el.style.transform = "";
+  });
+  document.querySelectorAll(".pod .sc[data-to]").forEach(el => countUp(el, +el.dataset.to));
+
+  // table
   const tb = $("tbody");
   if (!rows.length) {
-    tb.innerHTML = `<tr><td colspan="5" class="empty">🔒 No codes cracked yet.<br>First games on <b>Wed 2 Dec</b>.</td></tr>`;
+    tb.innerHTML = `<tr><td colspan="5" class="empty">🔒 No codes cracked yet.<br>Be the first name on the board!</td></tr>`;
   } else {
     tb.innerHTML = "";
+    const lead = rows[0].total || 1;
     rows.forEach((r, i) => {
       let riv = "";
       const above = rows[i - 1], below = rows[i + 1];
@@ -210,9 +426,12 @@ function render() {
       const medal = r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : r.rank;
       const tr = document.createElement("tr");
       tr.className = r.rank <= 3 ? "r" + r.rank : "";
+      tr.dataset.name = r.name.toLowerCase();
+      if (!rendered) tr.style.animationDelay = (i * 60) + "ms"; else tr.style.animation = "none";
       tr.innerHTML = `
         <td class="rk">${medal}</td>
-        <td><span class="pname">${esc(r.name)}</span>${tagHtml(r.tags)}${riv ? `<span class="riv">${riv}</span>` : ""}</td>
+        <td><span class="pname">${esc(r.name)}</span>${tagHtml(r.tags)}${riv ? `<span class="riv">${riv}</span>` : ""}
+          <span class="mini"><i style="background:${colorFor(r.name)}" data-w="${Math.max(3, r.total / lead * 100)}"></i></span></td>
         <td class="hide-sm muted">${r.games}</td>
         <td class="hide-sm muted">${r.firsts}</td>
         <td class="pts">${r.total}</td>`;
@@ -220,38 +439,64 @@ function render() {
       tb.appendChild(tr);
       if (i === 2 && rows.length > 3) {
         const cut = document.createElement("tr");
-        cut.className = "cut";
+        cut.className = "cut"; cut.style.animation = "none";
         cut.innerHTML = `<td colspan="5"><div><span>🎟️ free meetup zone</span></div></td>`;
         tb.appendChild(cut);
       }
     });
+    setTimeout(() => document.querySelectorAll(".mini i").forEach(i => i.style.width = i.dataset.w + "%"), 200);
+    filter(false);
   }
 
-  // achievements feed: every unlocked achievement, newest first
+  // achievements
   const feed = [];
   for (const r of rows) for (const s of r.scores) if (s.parts.some(p => p.includes("Debut"))) feed.push({ emoji: "⭐", name: "Debut Win", player: r.name, date: s.date, game: s.game });
   for (const a of data.achievements || []) feed.push({ emoji: a.emoji, name: a.name, player: a.player, date: a.date, game: a.game });
   const order = Object.fromEntries((data.games || []).map((g, i) => [g.id, i]));
   feed.sort((a, b) => (order[b.game] ?? 0) - (order[a.game] ?? 0));
-  $("feed").innerHTML = (feed.length ? feed.slice(0, 15).map(f =>
-    `<li><span class="em">${f.emoji}</span><div><b>${esc(f.name)}</b> unlocked by <b>${esc(f.player)}</b><small>${fmtDate(f.date)}</small></div></li>`).join("") : "")
-    + `<li class="locked"><span class="em">🔒</span><div>More achievements are hidden in the vault…<small>You'll know when someone finds one.</small></div></li>`;
+  $("feed").innerHTML = feed.slice(0, 18).map(f =>
+    `<li data-player="${esc(f.player)}"><span class="em">${f.emoji}</span><div><b>${esc(f.name)}</b> · ${esc(f.player)}<small>${fmtDate(f.date)}</small></div></li>`).join("")
+    + `<li class="locked" id="lockedAch"><span class="em">🔒</span><div><b>???</b><small>More achievements are hidden in the vault…</small></div></li>`;
+  document.querySelectorAll("#feed li[data-player]").forEach(li => li.onclick = () => { const r = rows.find(x => x.name === li.dataset.player); if (r) openPlayer(r); });
+  const TEASE = ["🔒 Nice try. It's locked.", "🤐 My lips are sealed.", "🕵️ Keep playing and you might find out…", "🔐 Wrong code. Try winning instead.", "👀 It's watching you play."];
+  $("lockedAch").onclick = e => { const li = e.currentTarget; li.classList.remove("shake"); void li.offsetWidth; li.classList.add("shake"); toast(TEASE[Math.floor(Math.random() * TEASE.length)], 2200); };
 
-  // lore line
+  // lore
   const top = rows[0];
   $("lore").textContent = !top ? "🔐 The vault is sealed. Who cracks it first?"
     : top.firsts ? `🔓 ${top.name} has cracked the most codes so far.`
     : `🧩 ${top.name} leads, but nobody has cracked a code yet.`;
-
-  $("fact").textContent = FACTS[Math.floor(Math.random() * FACTS.length)];
   $("updated").textContent = data.updated ? new Date(data.updated).toLocaleString() : "–";
+  rendered = true;
 }
 
 const tagHtml = tags => tags.length ? `<span class="tags">${tags.map(t =>
-  `<span class="tag" title="${esc(t.name)}">${t.emoji}${t.count > 1 ? "×" + t.count : ""}</span>`).join("")}</span>` : "";
+  `<span class="tag" data-t="${esc(t.name)}">${t.emoji}${t.count > 1 ? "×" + t.count : ""}</span>`).join("")}</span>` : "";
 
-const fmtDate = d => d ? new Date(d + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) : "";
+/* ---------- search ---------- */
+function filter(scroll = true) {
+  const q = $("q").value.trim().toLowerCase();
+  const trs = [...document.querySelectorAll("#tbody tr[data-name]")];
+  trs.forEach(tr => { tr.classList.toggle("hit", !!q && tr.dataset.name.includes(q)); tr.classList.toggle("dim", !!q && !tr.dataset.name.includes(q)); });
+  const hit = trs.find(tr => tr.classList.contains("hit"));
+  if (hit && scroll) hit.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+$("q").oninput = () => filter();
 
+/* ---------- player pop-up ---------- */
+function spark(scores) {
+  if (scores.length < 2) return "";
+  let run = 0; const pts = scores.map(s => (run += s.score));
+  const max = Math.max(...pts, 1), w = 300, h = 70;
+  const xy = pts.map((v, i) => [i / (pts.length - 1) * w, h - 6 - v / max * (h - 14)]);
+  const d = xy.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  return `<div class="muted" style="font-size:.8rem">📈 Points over the month</div>
+    <svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+    <path d="${d} L ${w} ${h} L 0 ${h} Z" fill="url(#sg)" opacity=".15"/>
+    <path d="${d}" fill="none" stroke="url(#sg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">
+      <animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.2s" fill="freeze"/></path></svg>`;
+}
 function openPlayer(r) {
   const bestIds = new Set(r.best.map(b => b.game));
   const games = [...r.scores].reverse().map(s => `
@@ -266,7 +511,7 @@ function openPlayer(r) {
       <div class="avatar" style="background:${colorFor(r.name)}">${esc(r.name[0].toUpperCase())}</div>
       <div><h2 style="margin:0">${esc(r.name)}</h2>
         <div class="muted">Rank ${r.rank} · ${r.total} pts</div>
-        <div style="margin-top:6px">${r.tags.map(t => `<span class="tag">${t.emoji} ${esc(t.name)}${t.count > 1 ? " ×" + t.count : ""}</span>`).join(" ")}</div></div>
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${r.tags.map(t => `<span class="tag">${t.emoji} ${esc(t.name)}${t.count > 1 ? " ×" + t.count : ""}</span>`).join("")}</div></div>
     </div>
     <div class="stats">
       <div class="stat"><b>${r.games}</b><span>Games</span></div>
@@ -274,6 +519,7 @@ function openPlayer(r) {
       <div class="stat"><b>${r.wrongs}</b><span>Wrong calls</span></div>
       <div class="stat"><b>${Math.round(r.accuracy * 100)}%</b><span>Cracked</span></div>
     </div>
+    ${spark(r.scores)}
     <p class="muted" style="margin:0 0 8px;font-size:.85rem">Highlighted games are the best ${meta.bestOf} that count.</p>
     <div class="glist">${games}</div>`;
   $("modal").classList.add("open");
@@ -283,22 +529,25 @@ const closeModal = () => $("modal").classList.remove("open");
 $("modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
-$("rulesBtn").onclick = () => { const p = $("rules"); p.style.display = p.style.display === "block" ? "none" : "block"; };
+/* ---------- misc interactions ---------- */
+$("rulesBtn").onclick = () => $("rules").classList.toggle("open");
+let factI = Math.floor(Math.random() * FACTS.length);
+const nextFact = () => { factI = (factI + 1) % FACTS.length; $("fact").textContent = FACTS[factI]; };
+$("fact").onclick = nextFact;
+nextFact();
 
-// 🥚 Easter eggs: tap the title tiles 5 times, or type 5 digits that add up to 25
-function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3800); }
-let taps = 0, tapTimer;
-$("rack").onclick = () => {
-  clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 1500);
-  if (++taps === 5) { taps = 0; toast("🔐 Access denied. Everyone else can see the code, though. 😏"); }
-};
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .08 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+// 🥚 type 5 digits that add up to 25
 let typed = "";
 document.addEventListener("keydown", e => {
-  if (!/^\d$/.test(e.key)) return;
+  if (!/^\d$/.test(e.key) || e.target.tagName === "INPUT") return;
   typed = (typed + e.key).slice(-5);
-  if (typed.length === 5 && [...typed].reduce((a, c) => a + +c, 0) === 25) toast(`🔓 ${typed}… GOT FIVE! The host may change any rule at any time. 😈`);
+  if (typed.length === 5 && [...typed].reduce((a, c) => a + +c, 0) === 25) { confetti(); toast(`🔓 ${typed}… GOT FIVE! The host may change any rule at any time. 😈`); }
 });
 
+monthInfo();
 load();
 setInterval(load, 30000);
 </script>

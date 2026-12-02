@@ -12,13 +12,11 @@ export const meta = {
 
 // Points for the 1st, 2nd, 3rd and 4th correct "GOT FIVE!".
 export const PLACE_POINTS = [10, 6, 2, 0];
-export const DEBUT_BONUS = 3;
 const HATTRICK_BONUS = 5;
 const GIANT_KILLER_BONUS = 2;
 const GIANT_KILLER_FROM = "2026-12-05";
 
 export const TAGS = {
-  debut:       { emoji: "⭐", name: "Debut Win" },
   hattrick:    { emoji: "🎩", name: "Hat-trick" },
   giantkiller: { emoji: "🗡️", name: "Giant Killer" },
 };
@@ -37,7 +35,7 @@ export function compute(data) {
 
   const P = {};
   const get = name => (P[key(name)] ??= {
-    name, games: 0, firsts: 0, wrongs: 0, solves: 0, scores: [], tags: {}, debutDone: false,
+    name, games: 0, firsts: 0, wrongs: 0, solves: 0, scores: [], tags: {},
   });
 
   for (const g of games) {
@@ -53,15 +51,7 @@ export function compute(data) {
         score += pts;
         parts.push(`${ordinal(pos + 1)} correct +${pts}`);
         p.solves++;
-        if (pos === 0) {
-          p.firsts++;
-          if (!p.debutDone) {
-            p.debutDone = true;
-            score += DEBUT_BONUS;
-            parts.push(`${TAGS.debut.emoji} Debut Win +${DEBUT_BONUS}`);
-            addTag(p, "debut", TAGS.debut);
-          }
-        }
+        if (pos === 0) p.firsts++;
       } else if (wrong) {
         p.wrongs++;
         parts.push("Wrong call +0");

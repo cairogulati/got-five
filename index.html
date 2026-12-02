@@ -242,7 +242,6 @@ footer div{margin:6px 0}
     <li>🥇 1st to crack it: <b>10</b></li>
     <li>🥈 2nd: <b>6</b> · 🥉 3rd: <b>2</b> · 4th: <b>0</b></li>
     <li>❌ Wrong call: out, <b>0</b> (no negatives)</li>
-    <li>⭐ Debut Win: first 1st place of the month <b>+3</b></li>
   </ul>
   <p class="muted" style="margin:8px 0 0;font-size:.85rem">Only 3–4 player games count. Your <b>best 6</b> games make your score.
     Ties: most 1st places, then fewest wrong calls. Top 3 win free meetups 🎟️<br><br>👀 There are hidden achievements…</p>
@@ -450,7 +449,6 @@ function render() {
 
   // achievements
   const feed = [];
-  for (const r of rows) for (const s of r.scores) if (s.parts.some(p => p.includes("Debut"))) feed.push({ emoji: "⭐", name: "Debut Win", player: r.name, date: s.date, game: s.game });
   for (const a of data.achievements || []) feed.push({ emoji: a.emoji, name: a.name, player: a.player, date: a.date, game: a.game });
   const order = Object.fromEntries((data.games || []).map((g, i) => [g.id, i]));
   feed.sort((a, b) => (order[b.game] ?? 0) - (order[a.game] ?? 0));

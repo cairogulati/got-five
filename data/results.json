@@ -1,8 +1,10 @@
 {
   "game": "Got Five!",
   "month": "2026-12",
-  "players": [],
+  "players": [
+    "Naman L."
+  ],
   "games": [],
   "achievements": [],
-  "updated": null
+  "updated": "2026-12-02T11:45:39.396Z"
 }

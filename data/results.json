@@ -6,7 +6,8 @@
     "Naman G.",
     "Amit G.",
     "Shiwali",
-    "Sonali"
+    "Sonali",
+    "Apoorva"
   ],
   "games": [
     {
@@ -43,8 +44,23 @@
         "Sonali"
       ],
       "wrong": []
+    },
+    {
+      "id": "gmx69i1mdsuy",
+      "date": "2026-12-02",
+      "players": [
+        "Apoorva",
+        "Naman L.",
+        "Naman G."
+      ],
+      "order": [],
+      "wrong": [
+        "Apoorva",
+        "Naman L.",
+        "Naman G."
+      ]
     }
   ],
   "achievements": [],
-  "updated": "2026-12-02T14:33:53.917Z"
+  "updated": "2026-12-02T15:09:43.243Z"
 }

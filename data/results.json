@@ -84,8 +84,24 @@
         "Narayan"
       ],
       "wrong": []
+    },
+    {
+      "id": "gmxae8neohjq",
+      "date": "2026-12-05",
+      "players": [
+        "Preshika",
+        "Ronit",
+        "Apoorva"
+      ],
+      "order": [
+        "Ronit"
+      ],
+      "wrong": [
+        "Preshika",
+        "Apoorva"
+      ]
     }
   ],
   "achievements": [],
-  "updated": "2026-12-05T12:05:01.432Z"
+  "updated": "2026-12-05T12:33:27.931Z"
 }

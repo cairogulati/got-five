@@ -100,8 +100,25 @@
         "Preshika",
         "Apoorva"
       ]
+    },
+    {
+      "id": "gmxaf2atn0lx",
+      "date": "2026-12-05",
+      "players": [
+        "Preshika",
+        "Ronit",
+        "Phaguni",
+        "Naman G."
+      ],
+      "order": [
+        "Naman G.",
+        "Ronit",
+        "Preshika",
+        "Phaguni"
+      ],
+      "wrong": []
     }
   ],
   "achievements": [],
-  "updated": "2026-12-05T12:33:27.931Z"
+  "updated": "2026-12-05T12:56:31.348Z"
 }

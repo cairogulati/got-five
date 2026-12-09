@@ -154,8 +154,37 @@
         "Rishabh"
       ],
       "wrong": []
+    },
+    {
+      "id": "gmxg8dineo9f",
+      "date": "2026-12-09",
+      "players": [
+        "Atul",
+        "Dhruv",
+        "Rishabh",
+        "Naman G."
+      ],
+      "order": [
+        "Dhruv",
+        "Naman G."
+      ],
+      "wrong": [
+        "Atul",
+        "Rishabh"
+      ]
     }
   ],
-  "achievements": [],
-  "updated": "2026-12-09T14:13:53.282Z"
+  "achievements": [
+    {
+      "id": "amxg8dmurukm",
+      "game": "gmxg8dineo9f",
+      "date": "2026-12-09",
+      "player": "Dhruv",
+      "key": "hattrick",
+      "name": "Hat-trick",
+      "emoji": "🎩",
+      "points": 5
+    }
+  ],
+  "updated": "2026-12-09T14:35:59.091Z"
 }

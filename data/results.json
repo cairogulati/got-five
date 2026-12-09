@@ -137,8 +137,25 @@
         "Apoorva"
       ],
       "wrong": []
+    },
+    {
+      "id": "gmxg7l7bapov",
+      "date": "2026-12-09",
+      "players": [
+        "Atul",
+        "Rishabh",
+        "Dhruv",
+        "Naman G."
+      ],
+      "order": [
+        "Dhruv",
+        "Atul",
+        "Naman G.",
+        "Rishabh"
+      ],
+      "wrong": []
     }
   ],
   "achievements": [],
-  "updated": "2026-12-09T13:52:35.615Z"
+  "updated": "2026-12-09T14:13:53.282Z"
 }

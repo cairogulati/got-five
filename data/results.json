@@ -15,7 +15,10 @@
     "Phaguni",
     "Ujjwal",
     "Ronit",
-    "Niharika"
+    "Niharika",
+    "Atul",
+    "Dhruv",
+    "Rishabh"
   ],
   "games": [
     {
@@ -117,8 +120,25 @@
         "Phaguni"
       ],
       "wrong": []
+    },
+    {
+      "id": "gmxg6ttaa65a",
+      "date": "2026-12-09",
+      "players": [
+        "Atul",
+        "Dhruv",
+        "Rishabh",
+        "Apoorva"
+      ],
+      "order": [
+        "Dhruv",
+        "Atul",
+        "Rishabh",
+        "Apoorva"
+      ],
+      "wrong": []
     }
   ],
   "achievements": [],
-  "updated": "2026-12-05T12:56:31.348Z"
+  "updated": "2026-12-09T13:52:35.615Z"
 }

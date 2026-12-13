@@ -24,7 +24,8 @@
     "Henna",
     "Ayushi",
     "Asmita",
-    "Yash Nair"
+    "Yash Nair",
+    "Shubh"
   ],
   "games": [
     {
@@ -300,6 +301,24 @@
         "Asmita"
       ],
       "wrong": []
+    },
+    {
+      "id": "gmxlykpzmwu2",
+      "date": "2026-12-13",
+      "players": [
+        "Shiwali",
+        "Yash Nair",
+        "Ayushi",
+        "Shubh"
+      ],
+      "order": [
+        "Shiwali",
+        "Yash Nair"
+      ],
+      "wrong": [
+        "Ayushi",
+        "Shubh"
+      ]
     }
   ],
   "achievements": [
@@ -334,5 +353,5 @@
       "points": 2
     }
   ],
-  "updated": "2026-12-13T14:19:10.060Z"
+  "updated": "2026-12-13T14:48:11.689Z"
 }

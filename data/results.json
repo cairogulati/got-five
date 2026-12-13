@@ -245,6 +245,23 @@
       "wrong": [
         "Namit"
       ]
+    },
+    {
+      "id": "gmxlvjetc6w1",
+      "date": "2026-12-13",
+      "players": [
+        "Henna",
+        "Atul",
+        "Namit",
+        "Kunal"
+      ],
+      "order": [
+        "Henna",
+        "Atul",
+        "Namit",
+        "Kunal"
+      ],
+      "wrong": []
     }
   ],
   "achievements": [
@@ -267,7 +284,17 @@
       "name": "Hat-trick",
       "emoji": "🎩",
       "points": 5
+    },
+    {
+      "id": "amxlvjubg82z",
+      "game": "gmxlvjetc6w1",
+      "date": "2026-12-13",
+      "player": "Henna",
+      "key": "giantkiller",
+      "name": "Giant Killer",
+      "emoji": "🗡️",
+      "points": 2
     }
   ],
-  "updated": "2026-12-13T13:01:52.782Z"
+  "updated": "2026-12-13T13:23:30.748Z"
 }

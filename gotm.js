@@ -13,7 +13,7 @@ export const meta = {
 // Points for the 1st, 2nd, 3rd and 4th correct "GOT FIVE!".
 export const PLACE_POINTS = [10, 6, 2, 0];
 const HATTRICK_BONUS = 5;
-const GIANT_KILLER_BONUS = 2;
+const GIANT_KILLER_BONUS = 5;
 const GIANT_KILLER_FROM = "2026-12-05";
 
 export const TAGS = {

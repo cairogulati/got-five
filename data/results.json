@@ -21,7 +21,10 @@
     "Rishabh",
     "Namit",
     "Kunal",
-    "Henna"
+    "Henna",
+    "Ayushi",
+    "Asmita",
+    "Yash Nair"
   ],
   "games": [
     {
@@ -280,6 +283,23 @@
       "wrong": [
         "Kunal"
       ]
+    },
+    {
+      "id": "gmxlxje6sjor",
+      "date": "2026-12-13",
+      "players": [
+        "Shiwali",
+        "Ayushi",
+        "Asmita",
+        "Yash Nair"
+      ],
+      "order": [
+        "Shiwali",
+        "Ayushi",
+        "Yash Nair",
+        "Asmita"
+      ],
+      "wrong": []
     }
   ],
   "achievements": [
@@ -314,5 +334,5 @@
       "points": 2
     }
   ],
-  "updated": "2026-12-13T13:40:03.731Z"
+  "updated": "2026-12-13T14:19:10.060Z"
 }

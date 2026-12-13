@@ -130,6 +130,22 @@ tbody tr.dim{opacity:.25}
 .muted{color:var(--muted)}
 .empty{text-align:center; padding:28px 10px; color:var(--muted)}
 
+/* ---------- titles ---------- */
+.tag.ttl{background:transparent; border:1px solid rgba(255,255,255,.3)}
+.halls{display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px; perspective:900px}
+.ht{border-radius:16px; background:rgba(255,255,255,.045); border:1px solid var(--line); cursor:pointer; text-align:center;
+  transition:transform .25s, border-color .25s, box-shadow .25s}
+.ht:hover{transform:translateY(-5px); border-color:var(--c); box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.ht .ti{padding:16px 10px 14px}
+.ht .ti.flipin{animation:tflip .8s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes tflip{from{transform:rotateY(90deg); opacity:0}}
+.ht .te{font-size:2.1rem; display:inline-block; transition:transform .35s}
+.ht:hover .te{transform:scale(1.2) rotate(-8deg)}
+.ht .tn{font-family:'Bungee',cursive; font-size:.82rem; letter-spacing:.5px; color:var(--c); margin-top:4px}
+.ht .th{font-weight:700; margin-top:6px; font-size:1rem}
+.ht .ts{color:var(--muted); font-size:.76rem; margin-top:2px}
+.ht.open{border-style:dashed} .ht.open .th{color:var(--muted); font-style:italic; font-weight:600}
+
 /* ---------- achievements ---------- */
 .feed{list-style:none; margin:0; padding:0; display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .feed li{display:flex; gap:12px; align-items:center; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.045);
@@ -222,6 +238,12 @@ footer div{margin:6px 0}
       <thead><tr><th>#</th><th>Player</th><th class="hide-sm">Games</th><th class="hide-sm">1st</th><th>Score</th></tr></thead>
       <tbody id="tbody"><tr><td colspan="5" class="empty">Opening the vault…</td></tr></tbody>
     </table>
+  </section>
+
+  <section class="card reveal">
+    <h2>👑 Hall of Titles</h2>
+    <p class="muted" style="margin:-6px 0 14px;font-size:.82rem">Bragging rights only. No points, recalculated after every game.</p>
+    <div class="halls" id="halls"></div>
   </section>
 
   <section class="card reveal">
@@ -384,7 +406,84 @@ function countUp(el, to) {
   requestAnimationFrame(step);
 }
 
+/* ---------- titles (visual only, no points) ---------- */
+const TITLE_DEFS = [
+  { key: "regular", emoji: "🎲", name: "The Regular",  desc: "Most games played" },
+  { key: "sharp",   emoji: "🎯", name: "Sharpshooter", desc: "Highest win % (min 3 games)" },
+  { key: "cursed",  emoji: "🫠", name: "Cursed",       desc: "Highest loss %: last place or a wrong call (min 3 games)" },
+  { key: "kami",    emoji: "💀", name: "Kamikaze",     desc: "Most wrong calls (at least 2)" },
+  { key: "ice",     emoji: "🧊", name: "Ice Cold",     desc: "Most games without a single wrong call (min 3 games)" },
+  { key: "brides",  emoji: "🥈", name: "Bridesmaid",   desc: "Most 2nd places (at least 2)" },
+  { key: "fire",    emoji: "🔥", name: "On Fire",      desc: "Longest current winning streak (at least 2)" },
+  { key: "rocket",  emoji: "🚀", name: "Rocket",       desc: "Biggest climb in rank since the last meetup" },
+];
+let titlesBy = {}, prevHolders = {};
+function computeTitles() {
+  const st = rows.map(r => {
+    let streak = 0;
+    for (const s of r.scores) streak = s.place === 1 ? streak + 1 : 0;
+    const losses = r.scores.filter(s => s.wrong || s.place === s.table).length;
+    return { name: r.name, games: r.games, firsts: r.firsts, wrongs: r.wrongs, streak,
+      seconds: r.scores.filter(s => s.place === 2).length,
+      win: r.games ? r.firsts / r.games : 0, loss: r.games ? losses / r.games : 0 };
+  });
+  // 🚀 rank now vs rank before the latest meetup date (new players start from the bottom)
+  const climb = {};
+  const dates = [...new Set((data.games || []).map(g => g.date))].sort();
+  if (dates.length > 1) {
+    const last = dates[dates.length - 1];
+    const before = compute({ ...data, games: data.games.filter(g => g.date < last), achievements: (data.achievements || []).filter(a => a.date < last) });
+    const prev = Object.fromEntries(before.map(r => [r.name.toLowerCase(), r.rank]));
+    for (const r of rows) climb[r.name] = (prev[r.name.toLowerCase()] ?? before.length + 1) - r.rank;
+  }
+  // ties share the title
+  const pick = (val, ok, fmt) => {
+    const c = st.filter(ok);
+    if (!c.length) return { holders: [], stat: "" };
+    const m = Math.max(...c.map(val));
+    if (!(m > 0)) return { holders: [], stat: "" };
+    return { holders: c.filter(s => val(s) === m).map(s => s.name), stat: fmt(m) };
+  };
+  const pc = m => Math.round(m * 100) + "%";
+  const res = {
+    regular: pick(s => s.games, () => true, m => `${m} games`),
+    sharp:   pick(s => s.win, s => s.games >= 3, m => `${pc(m)} wins`),
+    cursed:  pick(s => s.loss, s => s.games >= 3, m => `${pc(m)} losses`),
+    kami:    pick(s => s.wrongs, s => s.wrongs >= 2, m => `${m} wrong calls`),
+    ice:     pick(s => s.games, s => s.wrongs === 0 && s.games >= 3, m => `${m} games, 0 wrong calls`),
+    brides:  pick(s => s.seconds, s => s.seconds >= 2, m => `${m} 2nd places`),
+    fire:    pick(s => s.streak, s => s.streak >= 2, m => `${m} wins in a row`),
+    rocket:  pick(s => climb[s.name] || 0, () => true, m => `up ${m} place${m > 1 ? "s" : ""}`),
+  };
+  const list = TITLE_DEFS.map(d => ({ ...d, ...res[d.key] }));
+  titlesBy = {};
+  for (const t of list) for (const n of t.holders) (titlesBy[n] ??= []).push(t);
+  return list;
+}
+const titleHtml = name => (titlesBy[name] || []).map(t =>
+  `<span class="tag ttl" data-t="${esc(t.name)} · ${esc(t.stat)}">${t.emoji}</span>`).join("");
+
+function renderHall(list) {
+  $("halls").innerHTML = list.map((t, i) => {
+    const key = t.holders.join("|");
+    const anim = !rendered || prevHolders[t.key] !== key;
+    return `<div class="ht${t.holders.length ? "" : " open"}" data-k="${t.key}" title="${esc(t.desc)}" style="--c:${COLORS[i % 5]}">
+      <div class="ti${anim ? " flipin" : ""}" style="animation-delay:${rendered ? 0 : 200 + i * 90}ms">
+        <div class="te">${t.emoji}</div><div class="tn">${t.name}</div>
+        <div class="th">${t.holders.length ? t.holders.map(esc).join(" & ") : "Up for grabs"}</div>
+        <div class="ts">${esc(t.holders.length ? t.stat : t.desc)}</div></div></div>`;
+  }).join("");
+  for (const t of list) prevHolders[t.key] = t.holders.join("|");
+  document.querySelectorAll(".ht").forEach(el => el.onclick = () => {
+    const t = list.find(x => x.key === el.dataset.k);
+    if (t.holders.length === 1) openPlayer(rows.find(r => r.name === t.holders[0]));
+    else toast(`${t.emoji} <b>${t.name}</b><br><small>${esc(t.desc)}</small>`, 3000);
+  });
+}
+
 function render() {
+  renderHall(computeTitles());
+
   // stats
   const games = (data.games || []).filter(g => g.players.length >= meta.minPlayers && g.players.length <= meta.maxPlayers);
   const totals = { games: games.length, cracked: games.reduce((s, g) => s + g.order.length, 0),
@@ -398,7 +497,7 @@ function render() {
     if (!r) return `<div class="pod p${place} empty">${place === 1 ? `<span class="crown">👑</span>` : ""}<div class="av" style="background:#3a4459">?</div><div class="nm muted">Your name here</div><div class="tg"></div><div class="sc">–</div><div class="step">${place}</div></div>`;
     return `<div class="pod p${place}" data-name="${esc(r.name)}">${place === 1 ? `<span class="crown">👑</span>` : ""}
       <div class="av" style="background:${colorFor(r.name)}">${esc(r.name[0].toUpperCase())}</div>
-      <div class="nm">${esc(r.name)}</div><div class="tg">${r.tags.map(t => t.emoji).join("")}</div>
+      <div class="nm">${esc(r.name)}</div><div class="tg">${r.tags.map(t => t.emoji).join("")}${(titlesBy[r.name] || []).map(t => t.emoji).join("")}</div>
       <div class="sc" data-to="${r.total}">0</div><div class="step">${place}</div></div>`;
   }).join("");
   document.querySelectorAll(".pod[data-name]").forEach(el => {
@@ -429,7 +528,7 @@ function render() {
       if (!rendered) tr.style.animationDelay = (i * 60) + "ms"; else tr.style.animation = "none";
       tr.innerHTML = `
         <td class="rk">${medal}</td>
-        <td><span class="pname">${esc(r.name)}</span>${tagHtml(r.tags)}${riv ? `<span class="riv">${riv}</span>` : ""}
+        <td><span class="pname">${esc(r.name)}</span><span class="tags">${tagHtml(r.tags)}${titleHtml(r.name)}</span>${riv ? `<span class="riv">${riv}</span>` : ""}
           <span class="mini"><i style="background:${colorFor(r.name)}" data-w="${Math.max(3, r.total / lead * 100)}"></i></span></td>
         <td class="hide-sm muted">${r.games}</td>
         <td class="hide-sm muted">${r.firsts}</td>
@@ -468,8 +567,8 @@ function render() {
   rendered = true;
 }
 
-const tagHtml = tags => tags.length ? `<span class="tags">${tags.map(t =>
-  `<span class="tag" data-t="${esc(t.name)}">${t.emoji}${t.count > 1 ? "×" + t.count : ""}</span>`).join("")}</span>` : "";
+const tagHtml = tags => tags.map(t =>
+  `<span class="tag" data-t="${esc(t.name)}">${t.emoji}${t.count > 1 ? "×" + t.count : ""}</span>`).join("");
 
 /* ---------- search ---------- */
 function filter(scroll = true) {
@@ -509,7 +608,7 @@ function openPlayer(r) {
       <div class="avatar" style="background:${colorFor(r.name)}">${esc(r.name[0].toUpperCase())}</div>
       <div><h2 style="margin:0">${esc(r.name)}</h2>
         <div class="muted">Rank ${r.rank} · ${r.total} pts</div>
-        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${r.tags.map(t => `<span class="tag">${t.emoji} ${esc(t.name)}${t.count > 1 ? " ×" + t.count : ""}</span>`).join("")}</div></div>
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${r.tags.map(t => `<span class="tag">${t.emoji} ${esc(t.name)}${t.count > 1 ? " ×" + t.count : ""}</span>`).join("")}${(titlesBy[r.name] || []).map(t => `<span class="tag ttl">${t.emoji} ${esc(t.name)}</span>`).join("")}</div></div>
     </div>
     <div class="stats">
       <div class="stat"><b>${r.games}</b><span>Games</span></div>

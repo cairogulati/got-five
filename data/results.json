@@ -18,7 +18,9 @@
     "Niharika",
     "Atul",
     "Dhruv",
-    "Rishabh"
+    "Rishabh",
+    "Namit",
+    "Kunal"
   ],
   "games": [
     {
@@ -206,6 +208,24 @@
         "Narayan"
       ],
       "wrong": []
+    },
+    {
+      "id": "gmxltvq8sf1e",
+      "date": "2026-12-13",
+      "players": [
+        "Apoorva",
+        "Rishabh",
+        "Namit",
+        "Kunal"
+      ],
+      "order": [
+        "Apoorva",
+        "Namit",
+        "Rishabh"
+      ],
+      "wrong": [
+        "Kunal"
+      ]
     }
   ],
   "achievements": [
@@ -220,5 +240,5 @@
       "points": 5
     }
   ],
-  "updated": "2026-12-09T15:14:38.450Z"
+  "updated": "2026-12-13T12:36:47.037Z"
 }

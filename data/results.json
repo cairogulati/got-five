@@ -20,7 +20,8 @@
     "Dhruv",
     "Rishabh",
     "Namit",
-    "Kunal"
+    "Kunal",
+    "Henna"
   ],
   "games": [
     {
@@ -226,6 +227,24 @@
       "wrong": [
         "Kunal"
       ]
+    },
+    {
+      "id": "gmxlurv4w7p3",
+      "date": "2026-12-13",
+      "players": [
+        "Atul",
+        "Henna",
+        "Namit",
+        "Kunal"
+      ],
+      "order": [
+        "Atul",
+        "Henna",
+        "Kunal"
+      ],
+      "wrong": [
+        "Namit"
+      ]
     }
   ],
   "achievements": [
@@ -238,7 +257,17 @@
       "name": "Hat-trick",
       "emoji": "🎩",
       "points": 5
+    },
+    {
+      "id": "amxlus0sua3j",
+      "game": "gmxlurv4w7p3",
+      "date": "2026-12-13",
+      "player": "Atul",
+      "key": "hattrick",
+      "name": "Hat-trick",
+      "emoji": "🎩",
+      "points": 5
     }
   ],
-  "updated": "2026-12-13T12:36:47.037Z"
+  "updated": "2026-12-13T13:01:52.782Z"
 }

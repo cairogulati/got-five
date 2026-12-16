@@ -354,6 +354,23 @@
         "Apoorva"
       ],
       "wrong": []
+    },
+    {
+      "id": "gmxq7ej40t69",
+      "date": "2026-12-16",
+      "players": [
+        "Rishabh",
+        "Naman L.",
+        "Preshika",
+        "Apoorva"
+      ],
+      "order": [
+        "Naman L.",
+        "Rishabh",
+        "Preshika",
+        "Apoorva"
+      ],
+      "wrong": []
     }
   ],
   "achievements": [
@@ -388,5 +405,5 @@
       "points": 5
     }
   ],
-  "updated": "2026-12-16T13:46:07.702Z"
+  "updated": "2026-12-16T14:06:24.007Z"
 }

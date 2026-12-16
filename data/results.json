@@ -425,6 +425,24 @@
         "Henna",
         "Varun"
       ]
+    },
+    {
+      "id": "gmxq9u4e0nhs",
+      "date": "2026-12-16",
+      "players": [
+        "Preshika",
+        "Varun",
+        "Aishwarya",
+        "Naman G."
+      ],
+      "order": [
+        "Preshika",
+        "Naman G.",
+        "Aishwarya"
+      ],
+      "wrong": [
+        "Varun"
+      ]
     }
   ],
   "achievements": [
@@ -459,5 +477,5 @@
       "points": 5
     }
   ],
-  "updated": "2026-12-16T14:57:57.222Z"
+  "updated": "2026-12-16T15:14:30.853Z"
 }

@@ -26,7 +26,8 @@
     "Asmita",
     "Yash Nair",
     "Shubh",
-    "Varun"
+    "Varun",
+    "Aishwarya"
   ],
   "games": [
     {
@@ -388,6 +389,24 @@
         "Apoorva"
       ],
       "wrong": []
+    },
+    {
+      "id": "gmxq97xcaesy",
+      "date": "2026-12-16",
+      "players": [
+        "Preshika",
+        "Henna",
+        "Aishwarya",
+        "Apoorva"
+      ],
+      "order": [
+        "Preshika"
+      ],
+      "wrong": [
+        "Henna",
+        "Aishwarya",
+        "Apoorva"
+      ]
     }
   ],
   "achievements": [
@@ -422,5 +441,5 @@
       "points": 5
     }
   ],
-  "updated": "2026-12-16T14:19:23.471Z"
+  "updated": "2026-12-16T14:57:15.011Z"
 }

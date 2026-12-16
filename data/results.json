@@ -460,6 +460,24 @@
         "Preshika"
       ],
       "wrong": []
+    },
+    {
+      "id": "gmxqbc5xhz2j",
+      "date": "2026-12-16",
+      "players": [
+        "Rishabh",
+        "Varun",
+        "Preshika",
+        "Henna"
+      ],
+      "order": [
+        "Rishabh",
+        "Henna",
+        "Preshika"
+      ],
+      "wrong": [
+        "Varun"
+      ]
     }
   ],
   "achievements": [
@@ -494,5 +512,5 @@
       "points": 5
     }
   ],
-  "updated": "2026-12-16T15:33:43.825Z"
+  "updated": "2026-12-16T15:56:31.813Z"
 }

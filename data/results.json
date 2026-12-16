@@ -25,7 +25,8 @@
     "Ayushi",
     "Asmita",
     "Yash Nair",
-    "Shubh"
+    "Shubh",
+    "Varun"
   ],
   "games": [
     {
@@ -336,6 +337,23 @@
         "Yash Nair"
       ],
       "wrong": []
+    },
+    {
+      "id": "gmxq6ogwjmec",
+      "date": "2026-12-16",
+      "players": [
+        "Henna",
+        "Varun",
+        "Rishabh",
+        "Apoorva"
+      ],
+      "order": [
+        "Rishabh",
+        "Varun",
+        "Henna",
+        "Apoorva"
+      ],
+      "wrong": []
     }
   ],
   "achievements": [
@@ -370,5 +388,5 @@
       "points": 5
     }
   ],
-  "updated": "2026-12-13T15:17:22.334Z"
+  "updated": "2026-12-16T13:46:07.702Z"
 }

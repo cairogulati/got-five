@@ -512,6 +512,24 @@
         "Shiwali"
       ],
       "wrong": []
+    },
+    {
+      "id": "gmy07w3wue3k",
+      "date": "2026-12-23",
+      "players": [
+        "Rishabh",
+        "Shiwali",
+        "Amit G.",
+        "Dhruv"
+      ],
+      "order": [
+        "Rishabh",
+        "Shiwali",
+        "Amit G."
+      ],
+      "wrong": [
+        "Dhruv"
+      ]
     }
   ],
   "achievements": [
@@ -546,5 +564,5 @@
       "points": 5
     }
   ],
-  "updated": "2026-12-23T13:58:36.862Z"
+  "updated": "2026-12-23T14:17:46.150Z"
 }

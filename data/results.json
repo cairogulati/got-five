@@ -548,6 +548,23 @@
       "wrong": [
         "Shiwali"
       ]
+    },
+    {
+      "id": "gmy08zjevgwi",
+      "date": "2026-12-23",
+      "players": [
+        "Dhruv",
+        "Shiwali",
+        "Preshika",
+        "Varun"
+      ],
+      "order": [
+        "Preshika",
+        "Dhruv",
+        "Shiwali",
+        "Varun"
+      ],
+      "wrong": []
     }
   ],
   "achievements": [
@@ -582,5 +599,5 @@
       "points": 5
     }
   ],
-  "updated": "2026-12-23T14:44:51.335Z"
+  "updated": "2026-12-23T14:48:25.713Z"
 }

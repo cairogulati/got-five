@@ -530,6 +530,24 @@
       "wrong": [
         "Dhruv"
       ]
+    },
+    {
+      "id": "gmy08uy3ahxn",
+      "date": "2026-12-23",
+      "players": [
+        "Shiwali",
+        "Amit G.",
+        "Dhruv",
+        "Preshika"
+      ],
+      "order": [
+        "Dhruv",
+        "Amit G.",
+        "Preshika"
+      ],
+      "wrong": [
+        "Shiwali"
+      ]
     }
   ],
   "achievements": [
@@ -564,5 +582,5 @@
       "points": 5
     }
   ],
-  "updated": "2026-12-23T14:17:46.150Z"
+  "updated": "2026-12-23T14:44:51.335Z"
 }

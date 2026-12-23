@@ -27,7 +27,8 @@
     "Yash Nair",
     "Shubh",
     "Varun",
-    "Aishwarya"
+    "Aishwarya",
+    "Niharika B."
   ],
   "games": [
     {
@@ -600,6 +601,23 @@
         "Varun"
       ],
       "wrong": []
+    },
+    {
+      "id": "gmy0bv116lc2",
+      "date": "2026-12-23",
+      "players": [
+        "Naman G.",
+        "Preshika",
+        "Niharika B.",
+        "Varun"
+      ],
+      "order": [
+        "Naman G.",
+        "Varun",
+        "Preshika",
+        "Niharika B."
+      ],
+      "wrong": []
     }
   ],
   "achievements": [
@@ -634,5 +652,5 @@
       "points": 5
     }
   ],
-  "updated": "2026-12-23T15:18:25.126Z"
+  "updated": "2026-12-23T16:08:54.064Z"
 }

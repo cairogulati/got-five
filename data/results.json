@@ -583,6 +583,23 @@
       "wrong": [
         "Shiwali"
       ]
+    },
+    {
+      "id": "gmy0a23whfm7",
+      "date": "2026-12-23",
+      "players": [
+        "Preshika",
+        "Varun",
+        "Amit G.",
+        "Apoorva"
+      ],
+      "order": [
+        "Apoorva",
+        "Amit G.",
+        "Preshika",
+        "Varun"
+      ],
+      "wrong": []
     }
   ],
   "achievements": [
@@ -617,5 +634,5 @@
       "points": 5
     }
   ],
-  "updated": "2026-12-23T15:05:26.764Z"
+  "updated": "2026-12-23T15:18:25.126Z"
 }

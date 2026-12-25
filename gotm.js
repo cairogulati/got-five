@@ -121,14 +121,26 @@ export function detect(data, game) {
   }
 
   // 🗡️ Giant Killer: solve before the current #1 at your table (from 5 Dec).
+  // When the lead is shared, every joint-#1 counts: beating any one of them
+  // earns it. Joint leaders can't claim it off each other.
   if (game.date >= GIANT_KILLER_FROM) {
-    const [top] = compute(data);
-    if (top && top.total > 0 && game.players.some(n => key(n) === key(top.name))) {
-      const topPos = game.order.findIndex(n => key(n) === key(top.name));
+    const standings = compute(data);
+    const best = standings.length ? standings[0].total : 0;
+    const leaders = best > 0 ? standings.filter(p => p.total === best) : [];
+    const seated = leaders.filter(l => game.players.some(n => key(n) === key(l.name)));
+    if (seated.length) {
+      const place = l => game.order.findIndex(n => key(n) === key(l.name));
       game.order.forEach((name, pos) => {
-        if (key(name) === key(top.name)) return;
-        if (topPos === -1 || pos < topPos) found.push({ player: name, key: "giantkiller", ...TAGS.giantkiller,
-          points: GIANT_KILLER_BONUS, reason: `${name} solved before #1 ${top.name}` });
+        if (seated.some(l => key(l.name) === key(name))) return;
+        const beaten = seated.filter(l => {
+          const lp = place(l);
+          return lp === -1 || pos < lp;
+        });
+        if (!beaten.length) return;
+        const who = beaten.map(l => l.name).join(" and ");
+        found.push({ player: name, key: "giantkiller", ...TAGS.giantkiller,
+          points: GIANT_KILLER_BONUS,
+          reason: `${name} solved before ${beaten.length > 1 ? "joint #1s" : "#1"} ${who}` });
       });
     }
   }

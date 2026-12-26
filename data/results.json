@@ -636,6 +636,23 @@
       "wrong": [
         "Henna"
       ]
+    },
+    {
+      "id": "gmy4cagxi4fm",
+      "date": "2026-12-26",
+      "players": [
+        "Sonali",
+        "Preshika",
+        "Rishabh",
+        "Henna"
+      ],
+      "order": [
+        "Rishabh",
+        "Preshika",
+        "Henna",
+        "Sonali"
+      ],
+      "wrong": []
     }
   ],
   "achievements": [
@@ -668,7 +685,17 @@
       "name": "Giant Killer",
       "emoji": "🗡️",
       "points": 5
+    },
+    {
+      "id": "amy4cak18ts7",
+      "game": "gmy4cagxi4fm",
+      "date": "2026-12-26",
+      "player": "Rishabh",
+      "key": "hattrick",
+      "name": "Hat-trick",
+      "emoji": "🎩",
+      "points": 5
     }
   ],
-  "updated": "2026-12-26T11:15:34.474Z"
+  "updated": "2026-12-26T11:32:02.156Z"
 }

@@ -618,6 +618,24 @@
         "Niharika B."
       ],
       "wrong": []
+    },
+    {
+      "id": "gmy4bpdigtj2",
+      "date": "2026-12-26",
+      "players": [
+        "Sonali",
+        "Preshika",
+        "Rishabh",
+        "Henna"
+      ],
+      "order": [
+        "Rishabh",
+        "Preshika",
+        "Sonali"
+      ],
+      "wrong": [
+        "Henna"
+      ]
     }
   ],
   "achievements": [
@@ -652,5 +670,5 @@
       "points": 5
     }
   ],
-  "updated": "2026-12-23T16:08:54.064Z"
+  "updated": "2026-12-26T11:15:34.474Z"
 }

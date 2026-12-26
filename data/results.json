@@ -653,6 +653,23 @@
         "Sonali"
       ],
       "wrong": []
+    },
+    {
+      "id": "gmy4harto5dl",
+      "date": "2026-12-26",
+      "players": [
+        "Preshika",
+        "Apoorva",
+        "Naman G.",
+        "Narayan"
+      ],
+      "order": [
+        "Preshika",
+        "Narayan",
+        "Naman G.",
+        "Apoorva"
+      ],
+      "wrong": []
     }
   ],
   "achievements": [
@@ -697,5 +714,5 @@
       "points": 5
     }
   ],
-  "updated": "2026-12-26T11:32:02.156Z"
+  "updated": "2026-12-26T13:52:11.458Z"
 }
